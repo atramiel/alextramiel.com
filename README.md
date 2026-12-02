@@ -27,7 +27,7 @@ Create `src/content/projects/my-project.md`:
 ---
 title: My project
 summary: One sentence that shows in the work index.
-group: Robots          # Work, Robots, or Home and shop
+group: Robots          # Companies, Robots, or Home and shop
 years: "2026"           # optional
 role: Builder          # optional
 tools: [Onshape]       # optional
@@ -74,14 +74,12 @@ npm run build    # output in dist/
 
 ## Secrets
 
-All of the interactive code is in `src/scripts/board.ts`. There are five hidden things:
+All of the interactive code is in `src/scripts/board.ts`. Three things are hidden, all keyboard-only:
 
 | Secret | How to find it |
 | --- | --- |
-| Bot Hockey | Konami code (up up down down left right left right B A), type `hockey`, or click the gold test point in the footer |
-| Route the trace (snake) | Type `snake`, or click the chip in the footer |
-| Magic smoke | Click the capacitor in the footer five times |
+| Bot Hockey | Konami code (up up down down left right left right B A), or type `hockey` |
+| Route the trace (snake) | Type `snake` |
 | Weapon test | Type `fight` |
-| Power switch | Flip the switch in the header to power the board down |
 
-Clicking the big name on the home page cycles the oscilloscope between sine, square and sawtooth. The browser console prints a hint.
+The footer has a switch that turns the background animation off.

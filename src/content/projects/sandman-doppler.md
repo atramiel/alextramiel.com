@@ -1,7 +1,7 @@
 ---
 title: Sandman Doppler
 summary: A Linux-based smart alarm clock with Alexa built in, taken from a sketch to customers' nightstands.
-group: Work
+group: Companies
 years: 2015–2024
 role: Founder and CEO, Palo Alto Innovation
 tools: [Alexa Voice Service, AWS, Mender OTA, Kickstarter, iOS and Android apps]

@@ -7,9 +7,9 @@ let posts = (await getCollection('posts', (p) => !p.data.draft)).sort((a, b) => 
 if (limit) posts = posts.slice(0, limit);
 ---
 {posts.length === 0 ? (
-  <p>No posts yet. Add a Markdown file to <code>src/content/posts</code> to publish the first one.</p>
+  <p class="empty">No posts yet. Add a Markdown file to <code>src/content/posts</code> to publish the first one.</p>
 ) : (
-  <ul class="rows no-ref">
+  <ul class="rows">
     {posts.map((p) => (
       <li>
         <a class="row" href={`/writing/${p.id}/`}>

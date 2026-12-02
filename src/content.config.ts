@@ -9,7 +9,7 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       summary: z.string(),
-      group: z.enum(['Work', 'Robots', 'Home and shop']),
+      group: z.enum(['Companies', 'Robots', 'Home and shop']),
       years: z.coerce.string().optional(),
       role: z.string().optional(),
       tools: z.array(z.string()).default([]),

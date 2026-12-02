@@ -14,7 +14,7 @@ const d = post.data;
 ---
 <Base title={d.title} description={d.description}>
   <header class="page-head">
-    <h1 class="display page-title">{d.title}</h1>
+    <h1 class="page-title">{d.title}</h1>
     <p class="post-meta">
       <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
       {d.tags.length > 0 && <span>, filed under {d.tags.join(', ')}</span>}

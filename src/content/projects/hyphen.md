@@ -1,7 +1,7 @@
 ---
 title: Hyphen
 summary: Head of Operations at a 35-person food robotics company building robotic makelines for restaurants.
-group: Work
+group: Companies
 years: 2024–2026
 role: Operations Manager, then Head of Operations
 tools: [NetSuite, Arena PLM, Onshape, Zendesk, UniFi, Google Workspace, Claude]

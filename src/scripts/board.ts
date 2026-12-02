@@ -1,7 +1,6 @@
 // Everything interactive on the site lives here:
 //   1. the circuit-board background that lights up around the cursor
-//   2. the oscilloscope trace on the home page
-//   3. hidden games and easter eggs (see README, "Secrets")
+//   2. hidden games and easter eggs (see README, "Secrets")
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAU = Math.PI * 2;
@@ -16,9 +15,7 @@ const store = {
 const SECRETS: Record<string, string> = {
   hockey: 'Bot Hockey',
   snake: 'Route the trace',
-  smoke: 'Magic smoke',
   sparks: 'Weapon test',
-  power: 'Power switch',
 };
 const foundSet = () => new Set((store.get('secrets') || '').split(',').filter((s) => s in SECRETS));
 
@@ -63,14 +60,14 @@ let traces: Trace[] = [];
 let pulses: Pulse[] = [];
 let sparks: Spark[] = [];
 let W = 0, H = 0, dpr = 1;
-const mouse = { x: -999, y: -999, tx: -999, ty: -999, seen: false, nx: 0.5, ny: 0.5 };
+const mouse = { x: -999, y: -999, tx: -999, ty: -999, seen: false };
 let powered = store.get('power') !== 'off';
 let running = false;
 
 function makeTraces() {
   const G = 28 * dpr;
   const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-  const count = Math.round((innerWidth * innerHeight) / 11000);
+  const count = Math.round((innerWidth * innerHeight) / 24000);
   traces = [];
   for (let i = 0; i < count; i++) {
     let x = Math.round((Math.random() * W) / G) * G;
@@ -117,10 +114,10 @@ function buildBoard() {
   dim = document.createElement('canvas');
   bright = document.createElement('canvas');
   mask = document.createElement('canvas');
-  paintLayer(dim, '#16271f', '#1d3429', '#0b1310');
-  paintLayer(bright, '#45e0b5', '#f4c531', '#0b1310');
+  paintLayer(dim, '#141d1a', '#18231f', '#0c1110');
+  paintLayer(bright, '#2f9c82', '#3fb598', '#0c1110');
   pulses = [];
-  if (!reduceMotion) for (let i = 0; i < 9; i++) pulses.push(newPulse());
+  if (!reduceMotion) for (let i = 0; i < 4; i++) pulses.push(newPulse());
   if (!running) drawBoard();
 }
 
@@ -142,7 +139,7 @@ function drawBoard() {
   if (!powered) return;
 
   // Lit copper in a soft circle around the cursor
-  const R = Math.round(Math.min(300, Math.max(180, innerWidth * 0.2)) * dpr);
+  const R = Math.round(Math.min(260, Math.max(160, innerWidth * 0.18)) * dpr);
   const cx = mouse.x * dpr, cy = mouse.y * dpr;
   if (cx > -R && cy > -R) {
     if (mask.width !== R * 2) { mask.width = mask.height = R * 2; }
@@ -152,22 +149,22 @@ function drawBoard() {
     m.drawImage(bright, cx - R, cy - R, R * 2, R * 2, 0, 0, R * 2, R * 2);
     m.globalCompositeOperation = 'destination-in';
     const grad = m.createRadialGradient(R, R, 0, R, R, R);
-    grad.addColorStop(0, 'rgba(0,0,0,1)'); grad.addColorStop(0.45, 'rgba(0,0,0,.55)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    grad.addColorStop(0, 'rgba(0,0,0,.55)'); grad.addColorStop(0.45, 'rgba(0,0,0,.22)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
     m.fillStyle = grad; m.fillRect(0, 0, R * 2, R * 2);
     const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-    halo.addColorStop(0, 'rgba(69,224,181,.10)'); halo.addColorStop(1, 'rgba(69,224,181,0)');
+    halo.addColorStop(0, 'rgba(69,224,181,.05)'); halo.addColorStop(1, 'rgba(69,224,181,0)');
     ctx.fillStyle = halo; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
     ctx.drawImage(mask, cx - R, cy - R);
   }
 
   // Signals travelling along traces
-  ctx.shadowColor = '#45e0b5'; ctx.shadowBlur = 10 * dpr; ctx.fillStyle = '#bff7e6';
+  ctx.shadowColor = '#45e0b5'; ctx.shadowBlur = 6 * dpr; ctx.fillStyle = '#7fdcc4';
   for (let i = 0; i < pulses.length; i++) {
     const p = pulses[i];
     p.d += p.v;
     if (p.d >= p.t.total) { pulses[i] = newPulse(); continue; }
     const pt = pointOn(p.t, p.d);
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, 2 * dpr, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.5 * dpr, 0, TAU); ctx.fill();
   }
   ctx.shadowBlur = 0;
 
@@ -184,39 +181,6 @@ function drawBoard() {
   }
 }
 
-/* ------------------------------------------------------------ oscilloscope */
-
-let scopeWave = 0; // 0 sine, 1 square, 2 sawtooth
-let phase = 0;
-
-function drawScope() {
-  const sc = document.querySelector<HTMLCanvasElement>('canvas.scope');
-  if (!sc) return;
-  const r = sc.getBoundingClientRect();
-  if (r.bottom < 0 || r.top > innerHeight || r.width === 0) return;
-  const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
-  if (sc.width !== w || sc.height !== h) { sc.width = w; sc.height = h; }
-  const g = sc.getContext('2d')!;
-  g.clearRect(0, 0, w, h);
-  g.strokeStyle = 'rgba(233,239,233,.07)'; g.lineWidth = 1;
-  for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo((w / 12) * i, 0); g.lineTo((w / 12) * i, h); g.stroke(); }
-  for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, (h / 4) * i); g.lineTo(w, (h / 4) * i); g.stroke(); }
-  if (!powered) { g.strokeStyle = '#1d3429'; g.lineWidth = 2 * dpr; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); return; }
-  const cycles = 2 + mouse.nx * 9;
-  const amp = (0.12 + (1 - mouse.ny) * 0.3) * h;
-  g.strokeStyle = '#45e0b5'; g.lineWidth = 2 * dpr; g.lineJoin = 'round';
-  g.shadowColor = '#45e0b5'; g.shadowBlur = 12 * dpr;
-  g.beginPath();
-  for (let x = 0; x <= w; x += 2) {
-    const a = (x / w) * cycles * TAU + phase;
-    const s = Math.sin(a);
-    const v = scopeWave === 0 ? s : scopeWave === 1 ? Math.sign(s) * 0.85 : ((a / TAU) % 1) * 1.7 - 0.85;
-    const y = h / 2 - v * amp;
-    x ? g.lineTo(x, y) : g.moveTo(x, y);
-  }
-  g.stroke(); g.shadowBlur = 0;
-}
-
 /* --------------------------------------------------------------- main loop */
 
 function frame(t: number) {
@@ -226,16 +190,12 @@ function frame(t: number) {
   }
   mouse.x += (mouse.tx - mouse.x) * 0.14;
   mouse.y += (mouse.ty - mouse.y) * 0.14;
-  mouse.nx = Math.min(1, Math.max(0, mouse.x / innerWidth));
-  mouse.ny = Math.min(1, Math.max(0, mouse.y / innerHeight));
-  phase -= 0.05;
   drawBoard();
-  drawScope();
   if (powered && !document.hidden) requestAnimationFrame(frame); else running = false;
 }
 
 function start() {
-  if (reduceMotion) { drawBoard(); drawScope(); return; }
+  if (reduceMotion) { drawBoard(); return; }
   if (!running && powered) { running = true; requestAnimationFrame(frame); }
 }
 
@@ -244,8 +204,8 @@ function setPower(on: boolean) {
   store.set('power', on ? 'on' : 'off');
   document.documentElement.classList.toggle('off', !on);
   const b = document.getElementById('power');
-  if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Board power: on. Switch off' : 'Board power: off. Switch on'); }
-  if (on) start(); else { drawBoard(); drawScope(); }
+  if (b) { b.setAttribute('aria-pressed', String(on)); }
+  if (on) start(); else drawBoard();
 }
 
 function burst() {
@@ -434,7 +394,7 @@ let typed = '';
 addEventListener('pointermove', (e) => {
   mouse.tx = e.clientX; mouse.ty = e.clientY;
   if (!mouse.seen) { mouse.seen = true; if (mouse.x < -500) { mouse.x = e.clientX; mouse.y = e.clientY; } }
-  if (reduceMotion) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.nx = e.clientX / innerWidth; mouse.ny = e.clientY / innerHeight; drawBoard(); drawScope(); }
+  if (reduceMotion) { mouse.x = e.clientX; mouse.y = e.clientY; drawBoard(); }
 }, { passive: true });
 
 let resizeTimer = 0;
@@ -473,41 +433,17 @@ function wirePage() {
     if (el && !(el as HTMLElement).dataset.wired) { (el as HTMLElement).dataset.wired = '1'; fn(el as HTMLElement); }
   };
 
-  once(document.getElementById('power'), (b) => b.addEventListener('click', () => { setPower(!powered); if (!powered) found('power'); }));
-  once(document.getElementById('egg-puck'), (b) => b.addEventListener('click', () => openGame('hockey')));
-  once(document.getElementById('egg-chip'), (b) => b.addEventListener('click', () => openGame('snake')));
-  once(document.getElementById('egg-cap'), (b) => {
-    let n = 0;
-    b.addEventListener('click', () => {
-      if (b.classList.contains('popped')) { toast('That capacitor is done. Reload the page to fit a new one.'); return; }
-      n++;
-      b.style.setProperty('--bulge', String(n));
-      if (n < 5) return;
-      b.classList.add('popped');
-      for (let i = 0; i < 7; i++) {
-        const s = document.createElement('span');
-        s.className = 'smoke';
-        s.style.setProperty('--dx', `${(Math.random() - 0.5) * 70}px`);
-        s.style.animationDelay = `${i * 90}ms`;
-        b.appendChild(s);
-        setTimeout(() => s.remove(), 2600 + i * 90);
-      }
-      toast('You let the magic smoke out.');
-      found('smoke');
-    });
-  });
-  once(document.querySelector('.hero-name'), (h) => h.addEventListener('click', () => { scopeWave = (scopeWave + 1) % 3; if (reduceMotion) drawScope(); }));
+  once(document.getElementById('power'), (b) => b.addEventListener('click', () => setPower(!powered)));
   once(document.getElementById('arcade'), (d) => {
     d.addEventListener('close', () => { game?.stop(); game = null; });
     d.addEventListener('click', (e) => { if (e.target === d) (d as HTMLDialogElement).close(); });
   });
-  drawScope();
 }
 
 document.addEventListener('astro:page-load', wirePage);
 if (document.readyState !== 'loading') wirePage(); else document.addEventListener('DOMContentLoaded', wirePage);
 
 console.log(
-  '%c ALEX TRAMIEL %c rev A\n%cThere are five secrets on this board. Three are components in the footer.\nThe others answer to the keyboard: an old cheat code, and a word for what combat robots do.',
-  'background:#f4c531;color:#0b1310;font-weight:800;padding:2px 6px', 'color:#45e0b5', 'color:inherit',
+  '%c alextramiel.com %c\nThree things are hidden here, all on the keyboard: an old cheat code, a classic phone game, and a word for what combat robots do.',
+  'background:#4fd1b0;color:#0c1110;font-weight:700;padding:2px 6px', 'color:inherit',
 );

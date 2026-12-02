@@ -13,7 +13,7 @@ const d = project.data;
 ---
 <Base title={d.title} description={d.summary}>
   <header class="page-head">
-    <h1 class="display page-title">{d.title}</h1>
+    <h1 class="page-title">{d.title}</h1>
     <p class="lede">{d.summary}</p>
   </header>
   {d.cover && <Image class="cover" src={d.cover} alt={d.coverAlt ?? ''} widths={[640, 1152, 1600]} sizes="(max-width: 72rem) 100vw, 72rem" />}

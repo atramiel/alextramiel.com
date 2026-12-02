@@ -1,22 +1,20 @@
 ---
 import { getCollection } from 'astro:content';
 import { GROUPS } from '../site';
-const REF = { Work: 'U', Robots: 'M', 'Home and shop': 'J' } as const;
 const all = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
 ---
 {GROUPS.map((group) => {
   const items = all.filter((p) => p.data.group === group);
   return items.length > 0 && (
-    <section>
+    <section class="group">
       <h3 class="group-title">{group}</h3>
-      <ul class="rows">
-        {items.map((p, i) => (
+      <ul class="cards">
+        {items.map((p) => (
           <li>
-            <a class="row" href={`/work/${p.id}/`}>
-              <span class="row-ref" aria-hidden="true">{REF[group]}{i + 1}</span>
-              <span class="row-name">{p.data.title}</span>
-              <span class="row-summary">{p.data.summary}</span>
-              <span class="row-meta">{p.data.years}</span>
+            <a class="card" href={`/work/${p.id}/`}>
+              <span class="card-title">{p.data.title}</span>
+              <span class="card-summary">{p.data.summary}</span>
+              {p.data.years && <span class="card-meta">{p.data.years}</span>}
             </a>
           </li>
         ))}
