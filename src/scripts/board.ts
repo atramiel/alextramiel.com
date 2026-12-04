@@ -61,13 +61,14 @@ let pulses: Pulse[] = [];
 let sparks: Spark[] = [];
 let W = 0, H = 0, dpr = 1;
 const mouse = { x: -999, y: -999, tx: -999, ty: -999, seen: false };
-let powered = store.get('power') !== 'off';
+let powered = store.get('bg-animation') !== 'off';
 let running = false;
+let glow = 1; // lowered on reading pages so lit traces don't fight the text
 
 function makeTraces() {
   const G = 28 * dpr;
   const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-  const count = Math.round((innerWidth * innerHeight) / 24000);
+  const count = Math.round((innerWidth * innerHeight) / 13000);
   traces = [];
   for (let i = 0; i < count; i++) {
     let x = Math.round((Math.random() * W) / G) * G;
@@ -114,10 +115,10 @@ function buildBoard() {
   dim = document.createElement('canvas');
   bright = document.createElement('canvas');
   mask = document.createElement('canvas');
-  paintLayer(dim, '#141d1a', '#18231f', '#0c1110');
-  paintLayer(bright, '#2f9c82', '#3fb598', '#0c1110');
+  paintLayer(dim, '#16271f', '#1d3429', '#0c1110');
+  paintLayer(bright, '#45e0b5', '#f4c531', '#0c1110');
   pulses = [];
-  if (!reduceMotion) for (let i = 0; i < 4; i++) pulses.push(newPulse());
+  if (!reduceMotion) for (let i = 0; i < 8; i++) pulses.push(newPulse());
   if (!running) drawBoard();
 }
 
@@ -139,7 +140,7 @@ function drawBoard() {
   if (!powered) return;
 
   // Lit copper in a soft circle around the cursor
-  const R = Math.round(Math.min(260, Math.max(160, innerWidth * 0.18)) * dpr);
+  const R = Math.round(Math.min(340, Math.max(200, innerWidth * 0.24)) * dpr);
   const cx = mouse.x * dpr, cy = mouse.y * dpr;
   if (cx > -R && cy > -R) {
     if (mask.width !== R * 2) { mask.width = mask.height = R * 2; }
@@ -149,22 +150,24 @@ function drawBoard() {
     m.drawImage(bright, cx - R, cy - R, R * 2, R * 2, 0, 0, R * 2, R * 2);
     m.globalCompositeOperation = 'destination-in';
     const grad = m.createRadialGradient(R, R, 0, R, R, R);
-    grad.addColorStop(0, 'rgba(0,0,0,.55)'); grad.addColorStop(0.45, 'rgba(0,0,0,.22)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    grad.addColorStop(0, 'rgba(0,0,0,1)'); grad.addColorStop(0.5, 'rgba(0,0,0,.6)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
     m.fillStyle = grad; m.fillRect(0, 0, R * 2, R * 2);
     const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-    halo.addColorStop(0, 'rgba(69,224,181,.05)'); halo.addColorStop(1, 'rgba(69,224,181,0)');
+    halo.addColorStop(0, 'rgba(69,224,181,.10)'); halo.addColorStop(1, 'rgba(69,224,181,0)');
     ctx.fillStyle = halo; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.globalAlpha = glow;
     ctx.drawImage(mask, cx - R, cy - R);
+    ctx.globalAlpha = 1;
   }
 
   // Signals travelling along traces
-  ctx.shadowColor = '#45e0b5'; ctx.shadowBlur = 6 * dpr; ctx.fillStyle = '#7fdcc4';
+  ctx.shadowColor = '#45e0b5'; ctx.shadowBlur = 10 * dpr; ctx.fillStyle = '#bff7e6';
   for (let i = 0; i < pulses.length; i++) {
     const p = pulses[i];
     p.d += p.v;
     if (p.d >= p.t.total) { pulses[i] = newPulse(); continue; }
     const pt = pointOn(p.t, p.d);
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.5 * dpr, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 2 * dpr, 0, TAU); ctx.fill();
   }
   ctx.shadowBlur = 0;
 
@@ -201,7 +204,7 @@ function start() {
 
 function setPower(on: boolean) {
   powered = on;
-  store.set('power', on ? 'on' : 'off');
+  store.set('bg-animation', on ? 'on' : 'off');
   document.documentElement.classList.toggle('off', !on);
   const b = document.getElementById('power');
   if (b) { b.setAttribute('aria-pressed', String(on)); }
@@ -426,6 +429,7 @@ addEventListener('keyup', (e) => game?.key(e.key.length === 1 ? e.key.toLowerCas
 function wirePage() {
   const c = document.getElementById('board') as HTMLCanvasElement | null;
   if (c && c !== cv) { cv = c; ctx = c.getContext('2d'); buildBoard(); }
+  glow = document.querySelector('.prose') ? 0.4 : 1;
   setPower(powered);
   renderSecrets();
 
