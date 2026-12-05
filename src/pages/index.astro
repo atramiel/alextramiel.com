@@ -5,7 +5,7 @@ import PostRows from '../components/PostRows.astro';
 ---
 <Base>
   <section class="hero">
-    <p class="status"><span class="dot" aria-hidden="true"></span>Los Altos, California<span class="clock" id="clock"></span></p>
+    <p class="status silk"><span class="dot" aria-hidden="true"></span>Los Altos, California<span class="clock" id="clock"></span></p>
     <h1>
       <span>I run operations for hardware companies</span>
       <span class="soft">and build robots that fight and play hockey.</span>
@@ -34,7 +34,7 @@ import PostRows from '../components/PostRows.astro';
   .hero h1 { font-size: clamp(2rem, 5.6vw, 4rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; margin: 0; max-width: 20em; }
   .hero h1 span { display: block; }
   .hero h1 .soft { color: var(--muted); }
-  .status { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.35rem 0.6rem; margin: 0 0 1.75rem; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+  .status { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.35rem 0.6rem; margin: 0 0 1.75rem; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pad); box-shadow: 0 0 10px var(--pad); }
   .clock:not(:empty)::before { content: ''; display: inline-block; width: 1px; height: 0.9em; margin-right: 0.6rem; background: var(--border); vertical-align: -0.08em; }
   .home-section { margin-top: clamp(3rem, 7vw, 5rem); }

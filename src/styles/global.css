@@ -25,6 +25,10 @@
 :root {
   --sans: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --silk: 'Share Tech Mono', ui-monospace, monospace;
+  --bench: #08090a;
+  --edge: clamp(6px, 1vw, 14px);
+  --corner: clamp(12px, 1.6vw, 22px);
   --page: 62rem;
   --measure: 41rem;
   --gutter: clamp(1.25rem, 5vw, 2.5rem);
@@ -33,7 +37,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--bg); transition: background-color 0.3s; }
+html { -webkit-text-size-adjust: 100%; background: var(--bench); }
 
 body {
   margin: 0;
@@ -42,13 +46,24 @@ body {
   font-size: 1.0625rem;
   line-height: 1.6;
   min-height: 100vh;
+  padding: var(--edge);
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
 }
 main { flex: 1; width: 100%; }
 
-#board { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* The board: a fixed sheet of solder mask with the traces painted on it.
+   .board-edge crops everything to the board outline and holds the mounting holes. */
+#board { position: fixed; inset: var(--edge); width: calc(100% - 2 * var(--edge)); height: calc(100% - 2 * var(--edge)); z-index: -1; pointer-events: none; background: var(--bg); border-radius: var(--corner); transition: background-color 0.3s; }
+.board-edge { position: fixed; inset: var(--edge); z-index: 15; pointer-events: none; border-radius: var(--corner); box-shadow: 0 0 0 100vmax var(--bench), inset 0 0 0 1px color-mix(in srgb, var(--pad) 45%, transparent); }
+.hole { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--bench); border: 5px solid var(--pad); box-shadow: 0 0 0 3px var(--bg); }
+.hole.tl { top: 14px; left: 14px; } .hole.tr { top: 14px; right: 14px; }
+.hole.bl { bottom: 14px; left: 14px; } .hole.br { bottom: 14px; right: 14px; }
+@media (max-width: 56rem) { .hole { display: none; } }
+
+/* Silkscreen: the small printed labels on a board */
+.silk { font-family: var(--silk); font-size: 0.8125rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 
 a { color: var(--text); text-decoration-color: var(--pad); text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
 a:hover { color: var(--pad); }
@@ -73,13 +88,15 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Board colour picker */
 .masks { display: flex; align-items: center; gap: 0.5rem; }
+.masks .silk { margin-right: 0.25rem; white-space: nowrap; }
+.mask-name { color: var(--text); }
 .mask { width: 1.125rem; height: 1.125rem; padding: 0; border-radius: 50%; border: 2px solid var(--border); background: var(--swatch); cursor: pointer; transition: transform 0.12s; }
 .mask:hover { transform: scale(1.2); }
 .mask[aria-pressed='true'] { border-color: var(--pad); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--pad); }
 
 /* Footer */
 .wordmark { margin-top: 6rem; padding: 0 var(--gutter); font-size: clamp(3.5rem, 15.5vw, 15rem); font-weight: 800; letter-spacing: -0.06em; line-height: 0.8; text-align: center; white-space: nowrap; overflow: hidden; color: var(--trace-dim); user-select: none; }
-.site-footer { border-top: 1px solid var(--border); padding-top: 1.5rem; padding-bottom: 2.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; justify-content: space-between; color: var(--muted); font-size: 0.9375rem; }
+.site-footer { border-top: 1px solid var(--border); padding-top: 1.5rem; padding-bottom: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; justify-content: space-between; color: var(--muted); font-size: 0.9375rem; }
 .site-footer ul { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin: 0; padding: 0; }
 .site-footer a { color: var(--muted); text-decoration-thickness: 1px; }
 .site-footer a:hover { color: var(--text); }
@@ -88,6 +105,10 @@ h1, h2, h3 { text-wrap: balance; }
 .fx::after { content: 'Off'; min-width: 2.25rem; padding: 0.05rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.8125rem; text-align: center; }
 .fx[aria-pressed='true']::after { content: 'On'; color: var(--pad); border-color: var(--pad); }
 .secrets { flex-basis: 100%; margin: 0; }
+
+/* Title block and edge connector: the bottom edge of the board */
+.title-block { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.75rem; padding: 0.5rem var(--gutter) 1.5rem; }
+.fingers { height: 34px; width: min(70%, 34rem); width: round(down, min(70%, 34rem), 20px); margin: 0 auto; background: repeating-linear-gradient(90deg, var(--pad) 0 12px, transparent 12px 20px); }
 
 /* Page headings */
 .page-head { padding: clamp(3rem, 9vw, 6rem) 0 clamp(2rem, 5vw, 3rem); }
@@ -101,9 +122,15 @@ h1, h2, h3 { text-wrap: balance; }
 .group-title { font-size: 0.9375rem; font-weight: 600; color: var(--muted); margin: 0 0 0.75rem; }
 
 /* Work panels: click to open */
-.panel { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 0.625rem; background: transparent; transition: background-color 0.25s; }
-.panel[open] { background: linear-gradient(to bottom, color-mix(in srgb, var(--deep) 35%, transparent), var(--deep)); }
-.panel summary { display: grid; grid-template-columns: 1fr auto auto; gap: 0.1rem 1.25rem; align-items: baseline; padding: 1.35rem 1.5rem; cursor: pointer; list-style: none; border-radius: 6px; }
+/* Each panel is a chip footprint: an outline with a row of gold pads down
+   each side. Opening it places the part. */
+.panel { position: relative; border: 1px solid var(--border); border-radius: 4px; margin: 0 9px 0.75rem; background: transparent; transition: background-color 0.25s; }
+.panel::before, .panel::after { content: ''; position: absolute; top: 12px; bottom: 12px; width: 8px; background: repeating-linear-gradient(to bottom, var(--pad) 0 6px, transparent 6px 14px); opacity: 0.55; transition: opacity 0.2s; }
+.panel::before { left: -9px; } .panel::after { right: -9px; }
+.panel[open]::before, .panel[open]::after, .panel:hover::before, .panel:hover::after { opacity: 1; }
+.ref { display: inline-block; min-width: 2.1rem; font-weight: 400; letter-spacing: 0.02em; }
+.panel[open] { background: linear-gradient(to bottom, color-mix(in srgb, var(--deep) 55%, transparent), var(--deep)); border-color: var(--deep); }
+.panel summary { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto auto; gap: 0.1rem 1.25rem; align-items: baseline; padding: 1.35rem 1.5rem; cursor: pointer; list-style: none; border-radius: 6px; }
 .panel summary::-webkit-details-marker { display: none; }
 .panel summary:hover .panel-title { color: var(--pad); }
 .panel-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }

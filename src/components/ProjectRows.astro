@@ -3,16 +3,18 @@ import { getCollection } from 'astro:content';
 import { GROUPS } from '../site';
 const all = (await getCollection('projects', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const firstId = all[0]?.id;
+// Reference designators, as printed on a board: U for chips, M for motors, J for connectors
+const REF = { Companies: 'U', Robots: 'M', 'Home and shop': 'J' } as const;
 ---
 {GROUPS.map((group) => {
   const items = all.filter((p) => p.data.group === group);
   return items.length > 0 && (
     <section class="group">
       <h3 class="group-title">{group}</h3>
-      {items.map((p) => (
+      {items.map((p, i) => (
         <details class="panel" name="work" open={p.id === firstId}>
           <summary>
-            <span class="panel-title">{p.data.title}</span>
+            <span class="panel-title"><span class="silk ref" aria-hidden="true">{REF[group]}{i + 1}</span>{p.data.title}</span>
             {p.data.years && <span class="panel-years">{p.data.years}</span>}
             <span class="panel-summary">{p.data.summary}</span>
             <svg class="chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>

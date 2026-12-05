@@ -85,3 +85,7 @@ All of the interactive code is in `src/scripts/board.ts`. Three things are hidde
 | Weapon test | Type `fight` |
 
 The footer has a switch that turns the background animation off.
+
+## The board
+
+The page is drawn as a circuit board: a board outline with mounting holes, traces and vias in the background, work entries as chip footprints with reference designators, and an edge connector at the bottom. The picker in the header changes the solder mask colour. Colours are CSS variables at the top of `src/styles/global.css`; add a mask there and to the `MASKS` list in `src/layouts/Base.astro`.

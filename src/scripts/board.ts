@@ -69,7 +69,7 @@ let glow = 1; // lowered on reading pages so lit traces don't fight the text
 function makeTraces() {
   const G = 28 * dpr;
   const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-  const count = Math.round((innerWidth * innerHeight) / 13000);
+  const count = Math.round((bw * bh) / 13000);
   traces = [];
   for (let i = 0; i < count; i++) {
     let x = Math.round((Math.random() * W) / G) * G;
@@ -108,6 +108,7 @@ function paintLayer(c: HTMLCanvasElement, trace: string, pad: string, hole: stri
 }
 
 let lit = '#ffffff';
+let bw = innerWidth, bh = innerHeight, ox = 0, oy = 0; // board size and its offset inside the window
 
 // Colours come from the CSS variables of the current board colour
 function paintBoard() {
@@ -124,14 +125,18 @@ function setMask(id: string, save = true) {
   document.documentElement.dataset.mask = id;
   if (save) store.set('mask', id);
   document.querySelectorAll<HTMLElement>('.mask').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mask === id)));
+  const name = id.charAt(0).toUpperCase() + id.slice(1);
+  document.querySelectorAll('.mask-name').forEach((el) => (el.textContent = name));
   paintBoard();
 }
 
 function buildBoard() {
   if (!cv) return;
   dpr = Math.min(devicePixelRatio || 1, 2);
-  W = cv.width = Math.round(innerWidth * dpr);
-  H = cv.height = Math.round(innerHeight * dpr);
+  const rect = cv.getBoundingClientRect();
+  bw = rect.width; bh = rect.height; ox = rect.left; oy = rect.top;
+  W = cv.width = Math.round(bw * dpr);
+  H = cv.height = Math.round(bh * dpr);
   makeTraces();
   dim = document.createElement('canvas');
   bright = document.createElement('canvas');
@@ -160,7 +165,7 @@ function drawBoard() {
   if (!powered) return;
 
   // Lit copper in a soft circle around the cursor
-  const R = Math.round(Math.min(340, Math.max(200, innerWidth * 0.24)) * dpr * (1 + boot * 1.8));
+  const R = Math.round(Math.min(340, Math.max(200, bw * 0.24)) * dpr * (1 + boot * 1.8));
   const cx = mouse.x * dpr, cy = mouse.y * dpr;
   if (cx > -R && cy > -R) {
     if (mask.width !== R * 2) { mask.width = mask.height = R * 2; }
@@ -208,8 +213,8 @@ function drawBoard() {
 
 function frame(t: number) {
   if (!mouse.seen) { // no pointer yet (or a touch device): let the light wander
-    mouse.tx = innerWidth * (0.5 + 0.34 * Math.sin(t / 2600));
-    mouse.ty = innerHeight * (0.42 + 0.26 * Math.sin(t / 1900 + 1));
+    mouse.tx = bw * (0.5 + 0.34 * Math.sin(t / 2600));
+    mouse.ty = bh * (0.42 + 0.26 * Math.sin(t / 1900 + 1));
   }
   mouse.x += (mouse.tx - mouse.x) * 0.14;
   mouse.y += (mouse.ty - mouse.y) * 0.14;
@@ -233,7 +238,7 @@ function setPower(on: boolean) {
 }
 
 function burst() {
-  const x = (mouse.seen ? mouse.x : innerWidth / 2) * dpr, y = (mouse.seen ? mouse.y : innerHeight / 2) * dpr;
+  const x = (mouse.seen ? mouse.x : bw / 2) * dpr, y = (mouse.seen ? mouse.y : bh / 2) * dpr;
   for (let i = 0; i < 90; i++) {
     const a = Math.random() * TAU, v = (3 + Math.random() * 11) * dpr;
     sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4 * dpr, life: 0.6 + Math.random() * 0.6 });
@@ -426,9 +431,10 @@ let keys: string[] = [];
 let typed = '';
 
 addEventListener('pointermove', (e) => {
-  mouse.tx = e.clientX; mouse.ty = e.clientY;
-  if (!mouse.seen) { mouse.seen = true; if (mouse.x < -500) { mouse.x = e.clientX; mouse.y = e.clientY; } }
-  if (reduceMotion) { mouse.x = e.clientX; mouse.y = e.clientY; drawBoard(); }
+  const x = e.clientX - ox, y = e.clientY - oy;
+  mouse.tx = x; mouse.ty = y;
+  if (!mouse.seen) { mouse.seen = true; if (mouse.x < -500) { mouse.x = x; mouse.y = y; } }
+  if (reduceMotion) { mouse.x = x; mouse.y = y; drawBoard(); }
 }, { passive: true });
 
 let resizeTimer = 0;

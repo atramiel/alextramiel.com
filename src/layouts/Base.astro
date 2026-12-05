@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/manrope';
+import '@fontsource/share-tech-mono';
 import '../styles/global.css';
 import { SITE } from '../site';
 
@@ -9,11 +10,11 @@ const { title, description = SITE.description } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const path = Astro.url.pathname;
 const MASKS = [
-  { id: 'blue', label: 'Blue board', color: '#1846c4' },
-  { id: 'green', label: 'Green board', color: '#12704c' },
-  { id: 'purple', label: 'Purple board', color: '#5a2aa8' },
-  { id: 'red', label: 'Red board', color: '#a81f2e' },
-  { id: 'black', label: 'Black board', color: '#1b2022' },
+  { id: 'blue', label: 'Blue solder mask', color: '#1846c4' },
+  { id: 'green', label: 'Green solder mask', color: '#12704c' },
+  { id: 'purple', label: 'Purple solder mask', color: '#5a2aa8' },
+  { id: 'red', label: 'Red solder mask', color: '#a81f2e' },
+  { id: 'black', label: 'Black solder mask', color: '#1b2022' },
 ];
 const nav = [
   { href: '/work/', label: 'Work' },
@@ -26,7 +27,7 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b3394" />
+    <meta name="theme-color" content="#08090a" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(path, Astro.site)} />
@@ -44,6 +45,9 @@ const nav = [
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <canvas id="board" aria-hidden="true" transition:persist></canvas>
+    <div class="board-edge" aria-hidden="true" transition:persist>
+      <i class="hole tl"></i><i class="hole tr"></i><i class="hole bl"></i><i class="hole br"></i>
+    </div>
     <header class="wrap site-header">
       <a class="site-name" href="/">{SITE.name}</a>
       <nav class="site-nav" aria-label="Main">
@@ -51,7 +55,8 @@ const nav = [
           <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
         ))}
       </nav>
-      <div class="masks" role="group" aria-label="Board colour">
+      <div class="masks" role="group" aria-label="Solder mask colour">
+        <span class="silk">Solder mask: <span class="mask-name">Blue</span></span>
         {MASKS.map((m) => <button type="button" class="mask" data-mask={m.id} aria-pressed="false" aria-label={m.label} title={m.label} style={`--swatch:${m.color}`}></button>)}
       </div>
     </header>
@@ -68,6 +73,10 @@ const nav = [
       </ul>
       <p class="secrets" id="secrets" hidden></p>
     </footer>
+    <div class="title-block silk" aria-hidden="true">
+      <span>alextramiel.com</span><span>Rev D</span><span>Mask: <span class="mask-name">Blue</span></span><span>Finish: ENIG</span><span>Los Altos, CA</span>
+    </div>
+    <div class="fingers" aria-hidden="true"></div>
 
     <dialog id="arcade" aria-labelledby="arcade-title" transition:persist>
       <div class="arcade-bar">
