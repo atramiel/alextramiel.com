@@ -76,15 +76,15 @@ npm run build    # output in dist/
 
 ## Secrets
 
-All of the interactive code is in `src/scripts/board.ts`. Three things are hidden, all keyboard-only:
+All of the interactive code is in `src/scripts/board.ts`. Five things are hidden:
 
 | Secret | How to find it |
 | --- | --- |
-| Bot Hockey | Konami code (up up down down left right left right B A), or type `hockey` |
-| Route the trace (snake) | Type `snake` |
+| Bot Hockey | Click the gold test point (TP1) near the bottom edge, use the Konami code (up up down down left right left right B A), or type `hockey` |
+| Route the trace (snake) | Click the chip (U13), or type `snake` |
+| Magic smoke | Click the capacitor (C1) five times |
 | Weapon test | Type `fight` |
-
-The footer has a switch that turns the background animation off.
+| Power switch | Flip SW1 to power the board down (this also stops the background animation) |
 
 ## The board
 

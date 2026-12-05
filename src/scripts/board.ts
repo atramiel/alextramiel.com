@@ -15,7 +15,9 @@ const store = {
 const SECRETS: Record<string, string> = {
   hockey: 'Bot Hockey',
   snake: 'Route the trace',
+  smoke: 'Magic smoke',
   sparks: 'Weapon test',
+  power: 'Power switch',
 };
 const foundSet = () => new Set((store.get('secrets') || '').split(',').filter((s) => s in SECRETS));
 
@@ -470,14 +472,36 @@ function wirePage() {
   const c = document.getElementById('board') as HTMLCanvasElement | null;
   if (c && c !== cv) { cv = c; ctx = c.getContext('2d'); buildBoard(); }
   glow = document.querySelector('.prose') ? 0.4 : 1;
-  setMask(document.documentElement.dataset.mask || 'blue', false);
+  setMask(document.documentElement.dataset.mask || 'green', false);
   document.querySelectorAll<HTMLElement>('.mask').forEach((b) => once(b, () => b.addEventListener('click', () => setMask(b.dataset.mask!))));
   tickClock();
   setPower(powered);
   renderSecrets();
 
 
-  once(document.getElementById('power'), (b) => b.addEventListener('click', () => setPower(!powered)));
+  once(document.getElementById('power'), (b) => b.addEventListener('click', () => { setPower(!powered); if (!powered) found('power'); }));
+  once(document.getElementById('egg-puck'), (b) => b.addEventListener('click', () => openGame('hockey')));
+  once(document.getElementById('egg-chip'), (b) => b.addEventListener('click', () => openGame('snake')));
+  once(document.getElementById('egg-cap'), (b) => {
+    let n = 0;
+    b.addEventListener('click', () => {
+      if (b.classList.contains('popped')) { toast('That capacitor is done. Reload the page to fit a new one.'); return; }
+      n++;
+      b.style.setProperty('--bulge', String(n));
+      if (n < 5) return;
+      b.classList.add('popped');
+      for (let i = 0; i < 7; i++) {
+        const puff = document.createElement('span');
+        puff.className = 'smoke';
+        puff.style.setProperty('--dx', `${(Math.random() - 0.5) * 70}px`);
+        puff.style.animationDelay = `${i * 90}ms`;
+        b.appendChild(puff);
+        setTimeout(() => puff.remove(), 2600 + i * 90);
+      }
+      toast('You let the magic smoke out.');
+      found('smoke');
+    });
+  });
   once(document.getElementById('arcade'), (d) => {
     d.addEventListener('close', () => { game?.stop(); game = null; });
     d.addEventListener('click', (e) => { if (e.target === d) (d as HTMLDialogElement).close(); });
@@ -488,6 +512,6 @@ document.addEventListener('astro:page-load', wirePage);
 if (document.readyState !== 'loading') wirePage(); else document.addEventListener('DOMContentLoaded', wirePage);
 
 console.log(
-  '%c alextramiel.com %c\nThree things are hidden here, all on the keyboard: an old cheat code, a classic phone game, and a word for what combat robots do.',
-  'background:#ffd23f;color:#06205f;font-weight:700;padding:2px 6px', 'color:inherit',
+  '%c alextramiel.com %c\nFive things are hidden on this board. Four are parts near the bottom edge: poke them.\nThe keyboard knows an old cheat code, a classic phone game, and a word for what combat robots do.',
+  'background:#ffd23f;color:#052a1c;font-weight:700;padding:2px 6px', 'color:inherit',
 );

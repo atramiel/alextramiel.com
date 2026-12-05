@@ -1,11 +1,11 @@
 /* Board colours. Each one is a solder-mask colour; the script reads the
    trace and pad variables to paint the background. No white anywhere:
    text is a pale tint of the board colour. */
-:root, :root[data-mask='blue'] {
+:root[data-mask='blue'] {
   --bg: #0b3394; --deep: #041a57; --border: #4f78d8; --text: #e3ecff; --muted: #a4bcf2;
   --trace-dim: #1a44aa; --pad-dim: #2350b8; --trace-lit: #9dc0ff; --pad: #ffd23f;
 }
-:root[data-mask='green'] {
+:root, :root[data-mask='green'] {
   --bg: #0c4a33; --deep: #052a1c; --border: #3f8f6e; --text: #e0f5ea; --muted: #9ccfb6;
   --trace-dim: #165c42; --pad-dim: #1d6a4d; --trace-lit: #8ef0c4; --pad: #ffd23f;
 }
@@ -100,11 +100,25 @@ h1, h2, h3 { text-wrap: balance; }
 .site-footer ul { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin: 0; padding: 0; }
 .site-footer a { color: var(--muted); text-decoration-thickness: 1px; }
 .site-footer a:hover { color: var(--text); }
-.fx { display: inline-flex; align-items: center; gap: 0.5rem; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; }
-.fx:hover { color: var(--text); }
-.fx::after { content: 'Off'; min-width: 2.25rem; padding: 0.05rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.8125rem; text-align: center; }
-.fx[aria-pressed='true']::after { content: 'On'; color: var(--pad); border-color: var(--pad); }
 .secrets { flex-basis: 100%; margin: 0; }
+
+/* Parts placed near the bottom edge. Each one does something when poked. */
+.parts { display: flex; justify-content: center; align-items: flex-end; gap: 2rem; padding: 0.5rem var(--gutter) 1.25rem; }
+.part { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+.part button { position: relative; display: block; padding: 0; border: 0; cursor: pointer; flex: none; }
+.part button:hover { filter: brightness(1.25); }
+.part .part-tp { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: radial-gradient(circle, var(--bench) 0 30%, var(--pad) 32% 100%); }
+.part .part-chip { width: 2.5rem; height: 1.4rem; margin: 5px 0; background: #111516; border-radius: 2px; }
+.part .part-chip::before, .part .part-chip::after { content: ''; position: absolute; left: 3px; right: 3px; height: 5px; background: repeating-linear-gradient(90deg, var(--pad) 0 3px, transparent 3px 7px); }
+.part .part-chip::before { top: -5px; } .part .part-chip::after { bottom: -5px; }
+.part .part-chip i { position: absolute; left: 4px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: #5d6a66; }
+.part .part-cap { width: 1.25rem; height: 2rem; border-radius: 3px 3px 2px 2px; background: linear-gradient(90deg, #171c2e 0 68%, #8f9aa6 68% 100%); border-top: 3px solid #8f9aa6; transform: scaleX(calc(1 + var(--bulge, 0) * 0.07)); transition: transform 0.12s; }
+.part .part-cap.popped { background: linear-gradient(90deg, #15171a 0 68%, #4a4f54 68% 100%); border-top-color: #33373b; }
+.part .part-sw { width: 2.6rem; height: 1.3rem; background: #111516; border: 1px solid #5d6a66; border-radius: 3px; }
+.part .part-sw::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: 0.95rem; background: #5d6a66; border-radius: 2px; transition: transform 0.15s, background 0.15s; }
+.part .part-sw[aria-pressed='true']::before { transform: translateX(1.2rem); background: var(--pad); box-shadow: 0 0 8px var(--pad); }
+.smoke { position: absolute; left: 50%; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: rgba(190, 200, 196, 0.55); filter: blur(3px); pointer-events: none; animation: smoke 2.4s ease-out forwards; }
+@keyframes smoke { to { transform: translate(var(--dx, 0), -150px) scale(4.5); opacity: 0; } }
 
 /* Title block and edge connector: the bottom edge of the board */
 .title-block { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.75rem; padding: 0.5rem var(--gutter) 1.5rem; }

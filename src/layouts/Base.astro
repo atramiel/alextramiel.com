@@ -10,8 +10,8 @@ const { title, description = SITE.description } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const path = Astro.url.pathname;
 const MASKS = [
-  { id: 'blue', label: 'Blue solder mask', color: '#1846c4' },
   { id: 'green', label: 'Green solder mask', color: '#12704c' },
+  { id: 'blue', label: 'Blue solder mask', color: '#1846c4' },
   { id: 'purple', label: 'Purple solder mask', color: '#5a2aa8' },
   { id: 'red', label: 'Red solder mask', color: '#a81f2e' },
   { id: 'black', label: 'Black solder mask', color: '#1b2022' },
@@ -56,7 +56,7 @@ const nav = [
         ))}
       </nav>
       <div class="masks" role="group" aria-label="Solder mask colour">
-        <span class="silk">Solder mask: <span class="mask-name">Blue</span></span>
+        <span class="silk">Solder mask: <span class="mask-name">Green</span></span>
         {MASKS.map((m) => <button type="button" class="mask" data-mask={m.id} aria-pressed="false" aria-label={m.label} title={m.label} style={`--swatch:${m.color}`}></button>)}
       </div>
     </header>
@@ -69,12 +69,17 @@ const nav = [
       <ul>
         {SITE.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
         <li><a href="/rss.xml">RSS</a></li>
-        <li><button class="fx" id="power" type="button" aria-pressed="true">Background animation</button></li>
       </ul>
       <p class="secrets" id="secrets" hidden></p>
     </footer>
+    <div class="parts">
+      <span class="part"><button class="part-tp" id="egg-puck" type="button" aria-label="Test point TP1"></button><span class="silk" aria-hidden="true">TP1</span></span>
+      <span class="part"><button class="part-chip" id="egg-chip" type="button" aria-label="Chip U13"><i></i></button><span class="silk" aria-hidden="true">U13</span></span>
+      <span class="part"><button class="part-cap" id="egg-cap" type="button" aria-label="Capacitor C1"></button><span class="silk" aria-hidden="true">C1</span></span>
+      <span class="part"><button class="part-sw" id="power" type="button" aria-pressed="true" aria-label="Board power: turns the background animation on or off" title="Board power"></button><span class="silk" aria-hidden="true">SW1 PWR</span></span>
+    </div>
     <div class="title-block silk" aria-hidden="true">
-      <span>alextramiel.com</span><span>Rev D</span><span>Mask: <span class="mask-name">Blue</span></span><span>Finish: ENIG</span><span>Los Altos, CA</span>
+      <span>alextramiel.com</span><span>Rev D</span><span>Mask: <span class="mask-name">Green</span></span><span>Finish: ENIG</span><span>Los Altos, CA</span>
     </div>
     <div class="fingers" aria-hidden="true"></div>
 
