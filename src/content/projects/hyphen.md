@@ -5,6 +5,10 @@ group: Companies
 years: 2024–2026
 role: Operations Manager, then Head of Operations
 tools: [NetSuite, Arena PLM, Onshape, Zendesk, UniFi, Google Workspace, Claude]
+highlights:
+  - "Ordered the parts for every product on a budget of about $1M, across 1,000+ parts and some 20 main suppliers"
+  - "Ran production ramps, the engineering change process and more than a dozen customer installs"
+  - "Was the whole IT department for 35 people, and cut about $158K a year in costs"
 order: 10
 ---
 

@@ -13,6 +13,7 @@ const projects = defineCollection({
       years: z.coerce.string().optional(),
       role: z.string().optional(),
       tools: z.array(z.string()).default([]),
+      highlights: z.array(z.string()).default([]),
       links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
       cover: image().optional(),
       coverAlt: z.string().optional(),

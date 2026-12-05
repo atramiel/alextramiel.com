@@ -5,6 +5,10 @@ group: Companies
 years: 2015–2024
 role: Founder and CEO, Palo Alto Innovation
 tools: [Alexa Voice Service, AWS, Mender OTA, Kickstarter, iOS and Android apps]
+highlights:
+  - "Founded and bootstrapped Palo Alto Innovation and grew it to about ten people"
+  - "Took the Doppler from a sketch through Kickstarter, tooling and overseas production to thousands of units sold"
+  - "Found a replacement when the supplier of its core module went under, then led the year-plus redesign"
 order: 20
 ---
 

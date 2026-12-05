@@ -4,6 +4,10 @@ summary: A remote-controlled ground vehicle built from FTC parts, a Raspberry Pi
 group: Robots
 role: Designer and builder
 tools: [Raspberry Pi, goBILDA motor controller, FlySky transmitter, Python with pigpio, Onshape]
+highlights:
+  - "FTC parts, a Raspberry Pi and a goBILDA motor controller"
+  - "Reads the radio's PPM signal in Python"
+  - "Sheet metal chassis designed in Onshape"
 order: 50
 ---
 

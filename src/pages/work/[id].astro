@@ -17,14 +17,12 @@ const d = project.data;
     <p class="lede">{d.summary}</p>
   </header>
   {d.cover && <Image class="cover" src={d.cover} alt={d.coverAlt ?? ''} widths={[640, 1152, 1600]} sizes="(max-width: 72rem) 100vw, 72rem" />}
-  <div class="project">
-    <article class="prose"><Content /></article>
-    <dl class="facts">
-      {d.years && (<><dt>Years</dt><dd>{d.years}</dd></>)}
-      {d.role && (<><dt>Role</dt><dd>{d.role}</dd></>)}
-      {d.tools.length > 0 && (<><dt>Tools and parts</dt><dd><ul>{d.tools.map((t) => <li>{t}</li>)}</ul></dd></>)}
-      {d.links.length > 0 && (<><dt>Links</dt><dd><ul>{d.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul></dd></>)}
-    </dl>
-  </div>
+  <dl class="spec">
+    {d.years && (<div><dt>Years</dt><dd>{d.years}</dd></div>)}
+    {d.role && (<div><dt>Role</dt><dd>{d.role}</dd></div>)}
+    {d.tools.length > 0 && (<div><dt>Tools and parts</dt><dd><ul class="pills">{d.tools.map((t) => <li>{t}</li>)}</ul></dd></div>)}
+    {d.links.length > 0 && (<div><dt>Links</dt><dd>{d.links.map((l) => <a href={l.url}>{l.label}</a>)}</dd></div>)}
+  </dl>
+  <article class="prose"><Content /></article>
   <a class="back" href="/work/">All work</a>
 </Base>

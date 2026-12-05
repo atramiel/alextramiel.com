@@ -4,6 +4,10 @@ summary: Two 3D printers, four workbenches and a self-hosted system that tracks 
 group: Home and shop
 years: Ongoing
 tools: [Prusa Core One, Bambu Lab printer, Spoolman, Docker, Gridfinity, DeWalt 20V MAX, Wera, Knipex]
+highlights:
+  - "Four workbenches organized with Gridfinity"
+  - "A Prusa Core One and a Bambu Lab printer"
+  - "Self-hosted filament and model tracking with Spoolman"
 order: 70
 ---
 

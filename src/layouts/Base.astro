@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/manrope';
 import '../styles/global.css';
 import { SITE } from '../site';
 
@@ -8,6 +8,13 @@ interface Props { title?: string; description?: string }
 const { title, description = SITE.description } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 const path = Astro.url.pathname;
+const MASKS = [
+  { id: 'blue', label: 'Blue board', color: '#1846c4' },
+  { id: 'green', label: 'Green board', color: '#12704c' },
+  { id: 'purple', label: 'Purple board', color: '#5a2aa8' },
+  { id: 'red', label: 'Red board', color: '#a81f2e' },
+  { id: 'black', label: 'Black board', color: '#1b2022' },
+];
 const nav = [
   { href: '/work/', label: 'Work' },
   { href: '/writing/', label: 'Writing' },
@@ -19,7 +26,7 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0c1110" />
+    <meta name="theme-color" content="#0b3394" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(path, Astro.site)} />
@@ -30,6 +37,9 @@ const nav = [
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: Writing`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <ClientRouter />
+    <script is:inline>
+      try { const m = localStorage.getItem('mask'); if (m) document.documentElement.dataset.mask = m; } catch {}
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -41,10 +51,14 @@ const nav = [
           <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
         ))}
       </nav>
+      <div class="masks" role="group" aria-label="Board colour">
+        {MASKS.map((m) => <button type="button" class="mask" data-mask={m.id} aria-pressed="false" aria-label={m.label} title={m.label} style={`--swatch:${m.color}`}></button>)}
+      </div>
     </header>
     <main class="wrap" id="main">
       <slot />
     </main>
+    <div class="wordmark" aria-hidden="true">Alex Tramiel</div>
     <footer class="wrap site-footer">
       <span>© {new Date().getFullYear()} {SITE.name}</span>
       <ul>

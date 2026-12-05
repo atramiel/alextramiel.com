@@ -63,6 +63,7 @@ let W = 0, H = 0, dpr = 1;
 const mouse = { x: -999, y: -999, tx: -999, ty: -999, seen: false };
 let powered = store.get('bg-animation') !== 'off';
 let running = false;
+let boot = reduceMotion ? 0 : 1; // first-load sweep: the lit area starts wide and settles
 let glow = 1; // lowered on reading pages so lit traces don't fight the text
 
 function makeTraces() {
@@ -106,6 +107,26 @@ function paintLayer(c: HTMLCanvasElement, trace: string, pad: string, hole: stri
   }
 }
 
+let lit = '#ffffff';
+
+// Colours come from the CSS variables of the current board colour
+function paintBoard() {
+  if (!dim) return;
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n: string) => cs.getPropertyValue(n).trim();
+  lit = v('--trace-lit') || lit;
+  paintLayer(dim, v('--trace-dim'), v('--pad-dim'), v('--bg'));
+  paintLayer(bright, lit, v('--pad'), v('--bg'));
+  if (!running) drawBoard();
+}
+
+function setMask(id: string, save = true) {
+  document.documentElement.dataset.mask = id;
+  if (save) store.set('mask', id);
+  document.querySelectorAll<HTMLElement>('.mask').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mask === id)));
+  paintBoard();
+}
+
 function buildBoard() {
   if (!cv) return;
   dpr = Math.min(devicePixelRatio || 1, 2);
@@ -115,8 +136,7 @@ function buildBoard() {
   dim = document.createElement('canvas');
   bright = document.createElement('canvas');
   mask = document.createElement('canvas');
-  paintLayer(dim, '#16271f', '#1d3429', '#0c1110');
-  paintLayer(bright, '#45e0b5', '#f4c531', '#0c1110');
+  paintBoard();
   pulses = [];
   if (!reduceMotion) for (let i = 0; i < 8; i++) pulses.push(newPulse());
   if (!running) drawBoard();
@@ -140,7 +160,7 @@ function drawBoard() {
   if (!powered) return;
 
   // Lit copper in a soft circle around the cursor
-  const R = Math.round(Math.min(340, Math.max(200, innerWidth * 0.24)) * dpr);
+  const R = Math.round(Math.min(340, Math.max(200, innerWidth * 0.24)) * dpr * (1 + boot * 1.8));
   const cx = mouse.x * dpr, cy = mouse.y * dpr;
   if (cx > -R && cy > -R) {
     if (mask.width !== R * 2) { mask.width = mask.height = R * 2; }
@@ -153,7 +173,7 @@ function drawBoard() {
     grad.addColorStop(0, 'rgba(0,0,0,1)'); grad.addColorStop(0.5, 'rgba(0,0,0,.6)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
     m.fillStyle = grad; m.fillRect(0, 0, R * 2, R * 2);
     const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-    halo.addColorStop(0, 'rgba(69,224,181,.10)'); halo.addColorStop(1, 'rgba(69,224,181,0)');
+    halo.addColorStop(0, lit + '22'); halo.addColorStop(1, lit + '00');
     ctx.fillStyle = halo; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
     ctx.globalAlpha = glow;
     ctx.drawImage(mask, cx - R, cy - R);
@@ -161,7 +181,7 @@ function drawBoard() {
   }
 
   // Signals travelling along traces
-  ctx.shadowColor = '#45e0b5'; ctx.shadowBlur = 10 * dpr; ctx.fillStyle = '#bff7e6';
+  ctx.shadowColor = lit; ctx.shadowBlur = 10 * dpr; ctx.fillStyle = lit;
   for (let i = 0; i < pulses.length; i++) {
     const p = pulses[i];
     p.d += p.v;
@@ -193,6 +213,7 @@ function frame(t: number) {
   }
   mouse.x += (mouse.tx - mouse.x) * 0.14;
   mouse.y += (mouse.ty - mouse.y) * 0.14;
+  boot *= 0.965;
   drawBoard();
   if (powered && !document.hidden) requestAnimationFrame(frame); else running = false;
 }
@@ -308,8 +329,8 @@ function hockey(canvas: HTMLCanvasElement, g: CanvasRenderingContext2D, scoreEl:
     if (over) {
       g.fillStyle = 'rgba(11,19,16,.8)'; g.fillRect(0, 0, GW, GH);
       g.fillStyle = '#e9efe9'; g.textAlign = 'center';
-      g.font = '800 34px "Archivo Variable", sans-serif'; g.fillText(over, GW / 2, GH / 2 - 6);
-      g.font = '16px "Archivo Variable", sans-serif'; g.fillText('Press space or tap to play again', GW / 2, GH / 2 + 28);
+      g.font = '800 34px "Manrope Variable", sans-serif'; g.fillText(over, GW / 2, GH / 2 - 6);
+      g.font = '16px "Manrope Variable", sans-serif'; g.fillText('Press space or tap to play again', GW / 2, GH / 2 + 28);
     }
     raf = requestAnimationFrame(tick);
   }
@@ -361,8 +382,8 @@ function snake(canvas: HTMLCanvasElement, g: CanvasRenderingContext2D, scoreEl: 
     if (over) {
       g.fillStyle = 'rgba(11,19,16,.8)'; g.fillRect(0, 0, GW, GH);
       g.fillStyle = '#e9efe9'; g.textAlign = 'center';
-      g.font = '800 34px "Archivo Variable", sans-serif'; g.fillText('Short circuit', GW / 2, GH / 2 - 6);
-      g.font = '16px "Archivo Variable", sans-serif'; g.fillText('Press space or tap to route again', GW / 2, GH / 2 + 28);
+      g.font = '800 34px "Manrope Variable", sans-serif'; g.fillText('Short circuit', GW / 2, GH / 2 - 6);
+      g.font = '16px "Manrope Variable", sans-serif'; g.fillText('Press space or tap to route again', GW / 2, GH / 2 + 28);
     }
   }
 
@@ -387,6 +408,16 @@ function snake(canvas: HTMLCanvasElement, g: CanvasRenderingContext2D, scoreEl: 
     },
   };
 }
+
+/* ------------------------------------------------------------------- clock */
+
+function tickClock() {
+  const el = document.getElementById('clock');
+  if (!el) return;
+  const t = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }).format(new Date());
+  el.textContent = `${t} local time`;
+}
+setInterval(tickClock, 20000);
 
 /* ------------------------------------------------------ one-time listeners */
 
@@ -427,15 +458,18 @@ addEventListener('keyup', (e) => game?.key(e.key.length === 1 ? e.key.toLowerCas
 /* -------------------------------------------- per-page wiring (every nav) */
 
 function wirePage() {
-  const c = document.getElementById('board') as HTMLCanvasElement | null;
-  if (c && c !== cv) { cv = c; ctx = c.getContext('2d'); buildBoard(); }
-  glow = document.querySelector('.prose') ? 0.4 : 1;
-  setPower(powered);
-  renderSecrets();
-
   const once = (el: Element | null, fn: (el: HTMLElement) => void) => {
     if (el && !(el as HTMLElement).dataset.wired) { (el as HTMLElement).dataset.wired = '1'; fn(el as HTMLElement); }
   };
+  const c = document.getElementById('board') as HTMLCanvasElement | null;
+  if (c && c !== cv) { cv = c; ctx = c.getContext('2d'); buildBoard(); }
+  glow = document.querySelector('.prose') ? 0.4 : 1;
+  setMask(document.documentElement.dataset.mask || 'blue', false);
+  document.querySelectorAll<HTMLElement>('.mask').forEach((b) => once(b, () => b.addEventListener('click', () => setMask(b.dataset.mask!))));
+  tickClock();
+  setPower(powered);
+  renderSecrets();
+
 
   once(document.getElementById('power'), (b) => b.addEventListener('click', () => setPower(!powered)));
   once(document.getElementById('arcade'), (d) => {
@@ -449,5 +483,5 @@ if (document.readyState !== 'loading') wirePage(); else document.addEventListene
 
 console.log(
   '%c alextramiel.com %c\nThree things are hidden here, all on the keyboard: an old cheat code, a classic phone game, and a word for what combat robots do.',
-  'background:#4fd1b0;color:#0c1110;font-weight:700;padding:2px 6px', 'color:inherit',
+  'background:#ffd23f;color:#06205f;font-weight:700;padding:2px 6px', 'color:inherit',
 );

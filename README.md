@@ -31,6 +31,8 @@ group: Robots          # Companies, Robots, or Home and shop
 years: "2026"           # optional
 role: Builder          # optional
 tools: [Onshape]       # optional
+highlights:            # optional, shown when the panel is opened
+  - One line about what you did
 links:                 # optional
   - label: Source
     url: https://github.com/example/repo

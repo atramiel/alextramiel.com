@@ -7,6 +7,10 @@ tools: [Home Assistant, Node-RED, UniFi Network and Protect, Zigbee2MQTT, Inovel
 links:
   - label: ha-unifi-eav on GitHub
     url: https://github.com/atramiel/ha-unifi-eav
+highlights:
+  - "Home Assistant and Node-RED on a large UniFi network, local control first"
+  - "Sensors on the washer, dryer and dishwasher catch forgotten loads"
+  - "Writing a Home Assistant integration for UniFi EAV Bridges"
 order: 60
 ---
 

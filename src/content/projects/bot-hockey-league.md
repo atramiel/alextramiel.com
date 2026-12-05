@@ -5,6 +5,10 @@ group: Robots
 years: Ongoing
 role: Co-commissioner
 tools: [Challonge]
+highlights:
+  - "Co-commissioner of a league where remote-controlled robots play hockey"
+  - "Wrote the official rulebook, now at version 1.1"
+  - "Designed the eight-team format: Swiss rounds into dual elimination brackets"
 order: 30
 ---
 

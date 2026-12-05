@@ -4,6 +4,9 @@ summary: Fighting robots in weight classes from 150 grams to 250 pounds, includi
 group: Robots
 years: Ongoing
 role: Builder and competitor
+highlights:
+  - "Builds in weight classes from 150 grams to 250 pounds"
+  - "Competed on BattleBots"
 order: 40
 ---
 
